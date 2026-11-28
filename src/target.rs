@@ -84,6 +84,30 @@ impl PublishTarget {
     }
 }
 
+impl PublishTarget {
+    /// Server and key joined into one URL. Core plays the stream from the
+    /// same address, so this is also the channel's RTMP playback URL.
+    #[must_use]
+    pub fn url(&self) -> String {
+        format!("{}{}", self.server, self.key)
+    }
+}
+
+/// A channel's HLS playlist, `<server_url>/memfs/<channel>.m3u8`, as the
+/// Restreamer player loads it. Only exists while the channel is live.
+#[must_use]
+pub fn hls_url(server_url: &Url, channel: ChannelId) -> Url {
+    let mut url = server_url.clone();
+    url.set_query(None);
+    url.set_fragment(None);
+    // HTTP(S) URLs can always be a base, so this succeeds for any server URL.
+    if let Ok(mut path) = url.path_segments_mut() {
+        path.pop_if_empty()
+            .extend(["memfs", &format!("{channel}.m3u8")]);
+    }
+    url
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -158,6 +182,21 @@ mod tests {
             PublishTarget::rtmp(&url, &config, channel()),
             Err(Error::InvalidRtmpAddress(_))
         ));
+    }
+
+    #[test]
+    fn playback_urls() {
+        let url = Url::parse("https://example.com/restreamer/?x=1").unwrap();
+        assert_eq!(
+            hls_url(&url, channel()).as_str(),
+            "https://example.com/restreamer/memfs/c08c2fe3-a42b-4716-b564-eb2c35c7360f.m3u8"
+        );
+        let url = Url::parse("http://restreamer.example:8080").unwrap();
+        let target = PublishTarget::rtmp(&url, &rtmp("/", "abc"), channel()).unwrap();
+        assert_eq!(
+            target.url(),
+            "rtmp://restreamer.example:1935/c08c2fe3-a42b-4716-b564-eb2c35c7360f.stream?token=abc"
+        );
     }
 
     #[test]

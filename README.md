@@ -13,6 +13,8 @@ through the [Core v3 API](https://github.com/datarhei/core/blob/main/docs/swagge
   metadata.
 - **`PublishTarget::rtmp()`**: the RTMP server URL and stream key an encoder (OBS's "Custom"
   service, ffmpeg, …) publishes into a channel with.
+- **`hls_url()`** / **`PublishTarget::url()`**: a channel's HLS playlist and RTMP playback
+  URL, for players such as OBS's Media Source.
 - **`newly_failed()`**: egresses that started failing between two snapshots, for alerts.
 
 Pure Rust (`ureq` + rustls), no system TLS library, so it cross-compiles easily. Every call

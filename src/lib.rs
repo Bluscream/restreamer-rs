@@ -6,7 +6,8 @@
 //! - [`channels`]: groups processes into Restreamer channels with their
 //!   ingest, snapshot and egress ("publication") processes.
 //! - [`PublishTarget`]: the RTMP server URL and stream key an encoder such
-//!   as OBS publishes a channel with.
+//!   as OBS publishes a channel with (and plays it back from); [`hls_url`]:
+//!   the channel's HLS playlist.
 //! - [`newly_failed`]: egresses that started failing between two snapshots.
 //!
 //! The client blocks (pure-Rust HTTP via `ureq` with rustls). Run it on a
@@ -46,7 +47,7 @@ pub use client::{Client, Credentials};
 pub use error::{Error, Result};
 pub use health::newly_failed;
 pub use model::{Channel, ChannelId, Egress, ProcessId, ProcessKind, ProcessStatus, channels};
-pub use target::PublishTarget;
+pub use target::{PublishTarget, hls_url};
 pub use wire::{
     About, Command, ExecState, Order, Process, ProcessState, Progress, RtmpConfig, Version,
 };
